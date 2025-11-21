@@ -1,0 +1,75 @@
+{% extends "layouts/main.html" %}
+{% block content %}
+
+        <div class="container">
+            <h1>Design.pro</h1>
+            <h5>дизайн-студия по созданию и оформлению интерьеров жилых помещений</h5>
+
+            {% if page_obj %}
+            <h3>Выполненные нами заявки:</h3>
+            <div class="row row-cols-1 row-cols-md-4 g-4">
+                {% for design_request in page_obj %}
+                    <div class="col">
+                        <div class="card h-100">
+                            {% if design_request.photo %}
+                                <img src="{{ design_request.design_photo.url }}" class="card-img-top" alt="Фото помещения" style="height: auto; object-fit: cover;">
+                            {% else %}
+                                <div class="card-body text-center bg-light">
+                                    <p class="text-muted mb-0">Фото не загружено</p>
+                                </div>
+                            {% endif %}
+
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">{{ design_request.name }}</h5>
+                                <p class="card-text"><strong>Категория:</strong> {{ design_request.category|default:"Не указана" }}</p>
+                                <p class="card-text mt-auto">
+                                    <small class="text-muted">Создана: {{ design_request.created_at|date:"d.m.Y H:i" }}</small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav aria-label="Пагинация заявок" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">&laquo; Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info mt-4">
+            Нет выполненных заявок.
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <p>Количество заявок, находящихся в статусе "Принято в работу": <strong>{{ count_requests }}</strong></p>
+    </div>
+
+{% endblock %}
